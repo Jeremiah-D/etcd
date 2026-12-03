@@ -799,6 +799,38 @@ func TestUndefinedAutoCompactionModeValidate(t *testing.T) {
 	require.Error(t, err)
 }
 
+func TestMaxLearnersValidate(t *testing.T) {
+	tcs := []struct {
+		name        string
+		maxLearners int
+		expectError bool
+	}{
+		{
+			name:        "Default value should pass",
+			maxLearners: 1,
+		},
+		{
+			name:        "Zero max learners should pass",
+			maxLearners: 0,
+		},
+		{
+			name:        "Negative max learners should fail",
+			maxLearners: -1,
+			expectError: true,
+		},
+	}
+	for _, tc := range tcs {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := *NewConfig()
+			cfg.MaxLearners = tc.maxLearners
+			err := cfg.Validate()
+			if (err != nil) != tc.expectError {
+				t.Errorf("config.Validate() = %q, expected error: %v", err, tc.expectError)
+			}
+		})
+	}
+}
+
 func TestMatchNewConfigAddFlags(t *testing.T) {
 	cfg := NewConfig()
 	fs := flag.NewFlagSet("etcd", flag.ContinueOnError)
