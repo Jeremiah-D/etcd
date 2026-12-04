@@ -825,6 +825,14 @@ func (e *Etcd) grpcGatewayDial(splitHTTP bool) (grpcDial func(ctx context.Contex
 		dtls := tlscfg.Clone()
 		// trust local server
 		dtls.InsecureSkipVerify = true
+		// The cloned server config may carry a VerifyPeerCertificate
+		// callback installed to authenticate incoming clients (e.g. when
+		// --client-cert-allowed-hostname is set). It must not run on the
+		// gateway's own dial: with verification disabled, Go invokes the
+		// callback with nil verifiedChains, so it would reject the server's
+		// own certificate on every dial. The allow list still applies to
+		// external clients through the server-side config.
+		dtls.VerifyPeerCertificate = nil
 		opts = append(opts, grpc.WithTransportCredentials(credentials.NewTransportCredential(dtls)))
 	} else {
 		opts = append(opts, grpc.WithTransportCredentials(insecure.NewCredentials()))
